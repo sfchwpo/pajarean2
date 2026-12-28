@@ -21,11 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Storage
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -42,7 +37,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -108,8 +102,6 @@ fun OverviewScreen(
                     label = "SQLite Captures",
                     value = totalCaptures.toString(),
                     caption = "$draftCount drafts pending",
-                    icon = Icons.Rounded.Storage,
-                    accent = MaterialTheme.colorScheme.primary,
                     onClick = onJumpToDatabase,
                     modifier = Modifier
                         .weight(1f)
@@ -119,8 +111,6 @@ fun OverviewScreen(
                     label = "Active Boxes",
                     value = activeBoxCount.toString(),
                     caption = "$catalogSize species JSON",
-                    icon = Icons.Rounded.LocationOn,
-                    accent = AmberSignal,
                     onClick = onJumpToDatabase,
                     modifier = Modifier
                         .weight(1f)
@@ -135,11 +125,9 @@ fun OverviewScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 MetricTile(
-                    label = "UTM / Format",
+                    label = "Formato",
                     value = settings.coordinateFormat.storageKey.uppercase(Locale.ROOT),
                     caption = settings.utmZoneMode.displayLabel,
-                    icon = Icons.Rounded.Tune,
-                    accent = OfflineGreen,
                     onClick = onJumpToSettings,
                     modifier = Modifier
                         .weight(1f)
@@ -149,8 +137,6 @@ fun OverviewScreen(
                     label = "JPEG Stamp",
                     value = "${settings.jpegQuality}%",
                     caption = "±${settings.gpsAmberThresholdMeters} m alert",
-                    icon = Icons.Rounded.FolderOpen,
-                    accent = MaterialTheme.colorScheme.primary,
                     onClick = onJumpToStorage,
                     modifier = Modifier
                         .weight(1f)
@@ -202,13 +188,6 @@ private fun HeroBanner() {
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Shield,
-                                contentDescription = "Offline privacy indicator",
-                                tint = Color(0xFF96E3C3),
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "OFFLINE • ZERO INTERNET",
                                 style = MaterialTheme.typography.labelSmall,
@@ -230,7 +209,7 @@ private fun HeroBanner() {
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.ic_launcher_art_1798482871665),
-                        contentDescription = "AvesCount emblem",
+                        contentDescription = "Pajareando emblem",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(58.dp)
@@ -238,7 +217,7 @@ private fun HeroBanner() {
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = "AvesCount",
+                            text = "Pajareando",
                             style = MaterialTheme.typography.headlineMedium,
                             color = Color(0xFFF5F3ED)
                         )
@@ -265,8 +244,6 @@ private fun MetricTile(
     label: String,
     value: String,
     caption: String,
-    icon: ImageVector,
-    accent: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -283,23 +260,11 @@ private fun MetricTile(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = accent,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Text(
                 text = value,
                 fontFamily = JetBrainsMono,

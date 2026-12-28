@@ -97,11 +97,11 @@ fun DatabaseScreen(
                     onClick = onCreateDraft,
                     modifier = Modifier.testTag("create_draft_button")
                 ) {
-                    Icon(
+                    /*Icon(
                         imageVector = Icons.Rounded.Add,
                         contentDescription = "Add sample draft capture",
                         modifier = Modifier.size(18.dp)
-                    )
+                    )*/
                     Spacer(modifier = Modifier.width(4.dp))
                     Text("Draft")
                 }
@@ -121,11 +121,11 @@ fun DatabaseScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Download,
-                        contentDescription = "Preview CSV",
+                        contentDescription = "Vista Previa CSV",
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Preview CSV")
+                    Text("Vista Previa CSV")
                 }
                 OutlinedButton(
                     onClick = onShareCsv,
@@ -136,11 +136,11 @@ fun DatabaseScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Share,
-                        contentDescription = "Export CSV via Android Share Sheet",
+                        contentDescription = "Exportar CSV via Android Share Sheet",
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Share CSV")
+                    Text("Compartir CSV")
                 }
             }
         }
@@ -162,7 +162,7 @@ fun DatabaseScreen(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = "No captures in SQLite yet",
+                            text = "Ningún registro en SQLite",
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
@@ -195,14 +195,14 @@ fun DatabaseScreen(
             OutlinedTextField(
                 value = speciesQuery,
                 onValueChange = onQueryChange,
-                placeholder = { Text("Try \"tagua\" or \"aguila\"…") },
+                placeholder = { Text("Intenta \"tagua\" o \"aguila\"…") },
                 leadingIcon = {
-                    Icon(Icons.Rounded.Search, contentDescription = "Search species")
+                    Icon(Icons.Rounded.Search, contentDescription = "Buscar especies")
                 },
                 trailingIcon = {
                     if (speciesQuery.isNotEmpty()) {
                         IconButton(onClick = { onQueryChange("") }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Clear search")
+                            Icon(Icons.Rounded.Close, contentDescription = "Limpiar búsqueda")
                         }
                     }
                 },
@@ -322,14 +322,14 @@ private fun CaptureRecordCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
-                        contentDescription = "Delete capture",
+                        contentDescription = "Borrar registro",
                         tint = MaterialTheme.colorScheme.error
                     )
                 }
             }
 
             Text(
-                text = "$formattedDate • UTM ${detail.capture.utmZone} • Total: ${detail.effectiveTotal} (det: ${detail.capture.countDetected}, boxes: ${detail.activeBoxes.size})",
+                text = "$formattedDate UTM ${detail.capture.utmZone} (det: ${detail.capture.countDetected}, boxes: ${detail.activeBoxes.size})",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -357,11 +357,11 @@ private fun CaptureRecordCard(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Check,
-                            contentDescription = "Finalize capture",
+                            contentDescription = "Finalizar registro",
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Finalize")
+                        Text("Finalizar")
                     }
                 }
             }

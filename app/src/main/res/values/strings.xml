@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AvesCount</string>
-    <string name="app_subtitle">Offline Field Bird Survey</string>
+    <string name="app_name">Pajareando</string>
     <string name="tab_overview">Overview</string>
     <string name="tab_database">SQLite</string>
     <string name="tab_settings">Settings</string>

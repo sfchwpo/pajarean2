@@ -201,7 +201,7 @@ private fun AvesCountFoundationShell(viewModel: FoundationViewModel) {
                                 onShareCsv = {
                                     viewModel.shareCsvExport { intent ->
                                         context.startActivity(
-                                            Intent.createChooser(intent, "Export AvesCount CSV")
+                                            Intent.createChooser(intent, "Exportar CSV")
                                         )
                                     }
                                 }
@@ -234,7 +234,7 @@ private fun AvesCountFoundationShell(viewModel: FoundationViewModel) {
     csvPreview?.let { csv ->
         AlertDialog(
             onDismissRequest = viewModel::dismissCsvPreview,
-            title = { Text("CSV Export Preview") },
+            title = { Text("Vista Previa CSV") },
             text = {
                 Text(
                     text = csv,
@@ -248,16 +248,16 @@ private fun AvesCountFoundationShell(viewModel: FoundationViewModel) {
                     onClick = {
                         viewModel.dismissCsvPreview()
                         viewModel.shareCsvExport { intent ->
-                            context.startActivity(Intent.createChooser(intent, "Export AvesCount CSV"))
+                            context.startActivity(Intent.createChooser(intent, "Exportar CSV"))
                         }
                     }
                 ) {
-                    Text("Share")
+                    Text("Compartir")
                 }
             },
             dismissButton = {
                 TextButton(onClick = viewModel::dismissCsvPreview) {
-                    Text("Close")
+                    Text("Cerrar")
                 }
             }
         )
