@@ -1,0 +1,6 @@
+{
+  "name": "Pajareando",
+  "description": "Offline Android field bird survey app",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

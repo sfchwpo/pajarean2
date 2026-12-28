@@ -1,0 +1,285 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.data.local.CoordinateFormat
+import com.example.data.local.DetectionSensitivity
+import com.example.data.local.UtmZoneMode
+import com.example.data.settings.SurveySettings
+import com.example.ui.theme.JetBrainsMono
+import kotlin.math.roundToInt
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SettingsScreen(
+    settings: SurveySettings,
+    onStickyPointChange: (String) -> Unit,
+    onSensitivityChange: (DetectionSensitivity) -> Unit,
+    onCoordFormatChange: (CoordinateFormat) -> Unit,
+    onUtmZoneModeChange: (UtmZoneMode) -> Unit,
+    onShowCoordsChange: (Boolean) -> Unit,
+    onGpsThresholdChange: (Int) -> Unit,
+    onDrawBoxesChange: (Boolean) -> Unit,
+    onJpegQualityChange: (Int) -> Unit,
+    onResetDefaults: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .testTag("settings_screen"),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Column {
+                Text(
+                    text = "Settings Provider",
+                    style = MaterialTheme.typography.headlineMedium
+                )
+                Text(
+                    text = "Persisted locally via Jetpack DataStore & StateFlow",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        item {
+            SettingsCard(title = "Sticky Sampling Point") {
+                OutlinedTextField(
+                    value = settings.stickyPointCode,
+                    onValueChange = onStickyPointChange,
+                    label = { Text("Default point_code (e.g., PMF-03)") },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("sticky_point_input")
+                )
+                Text(
+                    text = "Remembered across captures until changed on Camera or Review.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        item {
+            SettingsCard(title = "Detection Confidence Threshold") {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    DetectionSensitivity.entries.forEach { option ->
+                        FilterChip(
+                            selected = settings.detectionSensitivity == option,
+                            onClick = { onSensitivityChange(option) },
+                            label = { Text(option.label) },
+                            modifier = Modifier.testTag("sensitivity_${option.storageKey}")
+                        )
+                    }
+                }
+            }
+        }
+
+        item {
+            SettingsCard(title = "Coordinates & UTM Zone") {
+                Text(
+                    text = "Display format",
+                    style = MaterialTheme.typography.labelLarge
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    CoordinateFormat.entries.forEach { format ->
+                        FilterChip(
+                            selected = settings.coordinateFormat == format,
+                            onClick = { onCoordFormatChange(format) },
+                            label = { Text(format.displayLabel) },
+                            modifier = Modifier.testTag("format_${format.storageKey}")
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "UTM Zone projection",
+                    style = MaterialTheme.typography.labelLarge
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    UtmZoneMode.entries.forEach { mode ->
+                        FilterChip(
+                            selected = settings.utmZoneMode == mode,
+                            onClick = { onUtmZoneModeChange(mode) },
+                            label = { Text(mode.displayLabel) },
+                            modifier = Modifier.testTag("utm_mode_${mode.storageKey}")
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "GPS amber alert threshold",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        text = "±${settings.gpsAmberThresholdMeters} m",
+                        fontFamily = JetBrainsMono,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                }
+                Slider(
+                    value = settings.gpsAmberThresholdMeters.toFloat(),
+                    onValueChange = { onGpsThresholdChange(it.roundToInt()) },
+                    valueRange = 10f..100f,
+                    steps = 17,
+                    modifier = Modifier.testTag("gps_threshold_slider")
+                )
+            }
+        }
+
+        item {
+            SettingsCard(title = "Frame Stamp Output") {
+                SwitchRow(
+                    title = "Include coordinates in top band",
+                    subtitle = "Omitted from stamped copy when turned off",
+                    checked = settings.showCoordinatesInStamp,
+                    onCheckedChange = onShowCoordsChange,
+                    testTag = "toggle_show_coords"
+                )
+                SwitchRow(
+                    title = "Draw detection boxes on stamp",
+                    subtitle = "Off by default for clean field-record photos",
+                    checked = settings.drawBoxesOnStamp,
+                    onCheckedChange = onDrawBoxesChange,
+                    testTag = "toggle_draw_boxes"
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Stamped JPEG quality",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        text = "${settings.jpegQuality}%",
+                        fontFamily = JetBrainsMono,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                Slider(
+                    value = settings.jpegQuality.toFloat(),
+                    onValueChange = { onJpegQualityChange(it.roundToInt()) },
+                    valueRange = 70f..100f,
+                    steps = 5,
+                    modifier = Modifier.testTag("jpeg_quality_slider")
+                )
+            }
+        }
+
+        item {
+            OutlinedButton(
+                onClick = onResetDefaults,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("reset_settings_button")
+            ) {
+                Text("Reset to Phase 1 Defaults")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun SettingsCard(
+    title: String,
+    content: @Composable () -> Unit
+) {
+    Card(
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium
+            )
+            content()
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    testTag: String
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(text = title, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            modifier = Modifier.testTag(testTag)
+        )
+    }
+}
