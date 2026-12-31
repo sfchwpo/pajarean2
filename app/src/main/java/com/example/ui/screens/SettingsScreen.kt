@@ -30,15 +30,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.local.CoordinateFormat
 import com.example.data.local.DetectionSensitivity
+import com.example.data.local.ThemeMode
 import com.example.data.local.UtmZoneMode
 import com.example.data.settings.SurveySettings
-import com.example.ui.theme.JetBrainsMono
+import com.example.ui.theme.AtkinsonHyperlegible
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     settings: SurveySettings,
+    onThemeModeChange: (ThemeMode) -> Unit,
     onStickyPointChange: (String) -> Unit,
     onSensitivityChange: (DetectionSensitivity) -> Unit,
     onCoordFormatChange: (CoordinateFormat) -> Unit,
@@ -60,11 +62,11 @@ fun SettingsScreen(
         item {
             Column {
                 Text(
-                    text = "Settings Provider",
+                    text = "Ajustes",
                     style = MaterialTheme.typography.headlineMedium
                 )
                 Text(
-                    text = "Persisted locally via Jetpack DataStore & StateFlow",
+                    text = "Guardados localmente en este teléfono sin conexión",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -72,18 +74,41 @@ fun SettingsScreen(
         }
 
         item {
-            SettingsCard(title = "Sticky Sampling Point") {
+            SettingsCard(title = "Apariencia en terreno") {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ThemeMode.entries.forEach { mode ->
+                        FilterChip(
+                            selected = settings.themeMode == mode,
+                            onClick = { onThemeModeChange(mode) },
+                            label = { Text(mode.displayLabel) },
+                            modifier = Modifier.testTag("theme_mode_${mode.storageKey}")
+                        )
+                    }
+                }
+                Text(
+                    text = "Claro (Sol) usa máximo contraste bajo luz directa. Oscuro reduce reflejos con poca luz.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        item {
+            SettingsCard(title = "Punto de muestreo fijo") {
                 OutlinedTextField(
                     value = settings.stickyPointCode,
                     onValueChange = onStickyPointChange,
-                    label = { Text("Default point_code (e.g., PMF-03)") },
+                    label = { Text("Código por defecto (ej: PMF-03)") },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("sticky_point_input")
                 )
                 Text(
-                    text = "Remembered across captures until changed on Camera or Review.",
+                    text = "Se recuerda entre capturas hasta cambiarlo en Cámara o Revisión.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -91,7 +116,7 @@ fun SettingsScreen(
         }
 
         item {
-            SettingsCard(title = "Detection Confidence Threshold") {
+            SettingsCard(title = "Sensibilidad de detección") {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -109,9 +134,9 @@ fun SettingsScreen(
         }
 
         item {
-            SettingsCard(title = "Coordinates & UTM Zone") {
+            SettingsCard(title = "Coordenadas y zona UTM") {
                 Text(
-                    text = "Display format",
+                    text = "Formato de visualización",
                     style = MaterialTheme.typography.labelLarge
                 )
                 FlowRow(
@@ -130,7 +155,7 @@ fun SettingsScreen(
 
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "UTM Zone projection",
+                    text = "Proyección zona UTM",
                     style = MaterialTheme.typography.labelLarge
                 )
                 FlowRow(
@@ -154,12 +179,12 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "GPS amber alert threshold",
+                        text = "Umbral de alerta GPS ámbar",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
                         text = "±${settings.gpsAmberThresholdMeters} m",
-                        fontFamily = JetBrainsMono,
+                        fontFamily = AtkinsonHyperlegible,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.secondary
                     )
@@ -175,17 +200,17 @@ fun SettingsScreen(
         }
 
         item {
-            SettingsCard(title = "Frame Stamp Output") {
+            SettingsCard(title = "Salida de imagen sellada") {
                 SwitchRow(
-                    title = "Include coordinates in top band",
-                    subtitle = "Omitted from stamped copy when turned off",
+                    title = "Incluir coordenadas en banda superior",
+                    subtitle = "Se omite de la copia sellada cuando está desactivado",
                     checked = settings.showCoordinatesInStamp,
                     onCheckedChange = onShowCoordsChange,
                     testTag = "toggle_show_coords"
                 )
                 SwitchRow(
-                    title = "Draw detection boxes on stamp",
-                    subtitle = "Off by default for clean field-record photos",
+                    title = "Dibujar cajas en la foto sellada",
+                    subtitle = "Desactivado por defecto para un registro limpio",
                     checked = settings.drawBoxesOnStamp,
                     onCheckedChange = onDrawBoxesChange,
                     testTag = "toggle_draw_boxes"
@@ -197,12 +222,12 @@ fun SettingsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Stamped JPEG quality",
+                        text = "Calidad JPEG sellada",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(
                         text = "${settings.jpegQuality}%",
-                        fontFamily = JetBrainsMono,
+                        fontFamily = AtkinsonHyperlegible,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -223,7 +248,7 @@ fun SettingsScreen(
                     .fillMaxWidth()
                     .testTag("reset_settings_button")
             ) {
-                Text("Reset to Phase 1 Defaults")
+                Text("Restablecer valores por defecto")
             }
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -239,7 +264,7 @@ private fun SettingsCard(
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(

@@ -10,6 +10,12 @@
         android:name="android.permission.ACCESS_NETWORK_STATE"
         tools:node="remove" />
 
+    <!-- Camera capture (optional feature so devices without camera can still import via Photo Picker) -->
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
     <!-- Legacy MediaStore write only on Android 9 (API 28) and below; API 29+ needs zero storage permission -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"

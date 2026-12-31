@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.data.local.CoordinateFormat
 import com.example.data.local.DetectionSensitivity
+import com.example.data.local.ThemeMode
 import com.example.data.local.UtmZoneMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -26,7 +27,8 @@ data class SurveySettings(
     val gpsAmberThresholdMeters: Int = 30,
     val drawBoxesOnStamp: Boolean = false,
     val stickyPointCode: String = "",
-    val jpegQuality: Int = 92
+    val jpegQuality: Int = 92,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM
 )
 
 /**
@@ -46,7 +48,8 @@ class SettingsProvider(private val dataStore: DataStore<Preferences>) {
             gpsAmberThresholdMeters = (prefs[KEY_GPS_AMBER_THRESHOLD] ?: 30).coerceIn(10, 100),
             drawBoxesOnStamp = prefs[KEY_DRAW_BOXES_ON_STAMP] ?: false,
             stickyPointCode = prefs[KEY_STICKY_POINT_CODE].orEmpty(),
-            jpegQuality = (prefs[KEY_JPEG_QUALITY] ?: 92).coerceIn(70, 100)
+            jpegQuality = (prefs[KEY_JPEG_QUALITY] ?: 92).coerceIn(70, 100),
+            themeMode = ThemeMode.fromKey(prefs[KEY_THEME_MODE])
         )
     }
 
@@ -82,6 +85,10 @@ class SettingsProvider(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[KEY_JPEG_QUALITY] = quality.coerceIn(70, 100) }
     }
 
+    suspend fun setThemeMode(mode: ThemeMode) {
+        dataStore.edit { it[KEY_THEME_MODE] = mode.storageKey }
+    }
+
     suspend fun resetToDefaults() {
         dataStore.edit { it.clear() }
     }
@@ -95,5 +102,6 @@ class SettingsProvider(private val dataStore: DataStore<Preferences>) {
         private val KEY_DRAW_BOXES_ON_STAMP = booleanPreferencesKey("draw_boxes_on_stamp")
         private val KEY_STICKY_POINT_CODE = stringPreferencesKey("sticky_point_code")
         private val KEY_JPEG_QUALITY = intPreferencesKey("jpeg_quality")
+        private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
     }
 }

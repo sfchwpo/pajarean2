@@ -1,19 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pajareando</string>
-    <string name="tab_overview">Overview</string>
-    <string name="tab_database">SQLite</string>
-    <string name="tab_settings">Settings</string>
-    <string name="tab_media">Storage</string>
-    <string name="offline_badge">100% OFFLINE • NO INTERNET PERMISSION</string>
-    <string name="step_badge">STEP 1 • FOUNDATION</string>
-    <string name="cd_app_logo">AvesCount emblem</string>
-    <string name="cd_offline_shield">Offline privacy indicator</string>
-    <string name="cd_add_sample">Add sample draft capture</string>
-    <string name="cd_delete_capture">Delete capture</string>
-    <string name="cd_edit_point_code">Edit sticky sampling point code</string>
-    <string name="cd_clear_search">Clear search</string>
-    <string name="cd_gps_status">GPS threshold status</string>
-    <string name="cd_media_folder">MediaStore folder</string>
-    <string name="cd_copy_csv">Export CSV via Android Share Sheet</string>
+    <string name="tab_overview">Inicio</string>
+    <string name="tab_database">Base de datos</string>
+    <string name="tab_settings">Ajustes</string>
+    <string name="tab_media">Almacenamiento</string>
+    <string name="cd_app_logo">Emblema de Pajareando</string>
+    <string name="cd_add_sample">Agregar borrador de prueba</string>
+    <string name="cd_delete_capture">Eliminar registro</string>
+    <string name="cd_edit_point_code">Editar punto de muestreo fijo</string>
+    <string name="cd_clear_search">Limpiar búsqueda</string>
+    <string name="cd_gps_status">Estado de umbral GPS</string>
+    <string name="cd_media_folder">Carpeta de MediaStore</string>
+    <string name="cd_copy_csv">Exportar CSV</string>
 </resources>

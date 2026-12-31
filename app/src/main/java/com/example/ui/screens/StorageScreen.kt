@@ -34,8 +34,7 @@ import com.example.data.geo.UtmConverter
 import com.example.data.local.UtmZoneMode
 import com.example.data.media.MediaStoreHelper
 import com.example.data.settings.SurveySettings
-import com.example.ui.theme.JetBrainsMono
-import com.example.ui.theme.OfflineGreen
+import com.example.ui.theme.AtkinsonHyperlegible
 
 @Composable
 fun StorageScreen(
@@ -59,11 +58,11 @@ fun StorageScreen(
         item {
             Column {
                 Text(
-                    text = "MediaStore & EXIF",
+                    text = "Almacenamiento y EXIF",
                     style = MaterialTheme.typography.headlineMedium
                 )
                 Text(
-                    text = "Android scoped storage (API $apiLevel) • Zero gallery permissions on API 29+",
+                    text = "Almacenamiento seguro Android (API $apiLevel) • Sin permisos de galería en API 29+",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -72,17 +71,17 @@ fun StorageScreen(
 
         item {
             PathCard(
-                title = "Untouched Originals",
+                title = "Originales intactos",
                 relativePath = mediaStoreHelper.originalsRelativePath,
-                detail = "Raw camera/picker bytes saved immediately as draft before detection runs."
+                detail = "Bytes originales guardados al instante como borrador antes de ejecutar la detección."
             )
         }
 
         item {
             PathCard(
-                title = "Stamped Copies (EXIF)",
+                title = "Copias selladas (EXIF)",
                 relativePath = mediaStoreHelper.stampedRelativePath,
-                detail = "Full-resolution JPEG (${settings.jpegQuality}%) with black top/bottom bands. EXIF written to seekable temp file prior to IS_PENDING MediaStore commit."
+                detail = "JPEG a resolución completa (${settings.jpegQuality}%) con bandas negras superior e inferior. EXIF escrito antes de publicar en MediaStore."
             )
         }
 
@@ -91,7 +90,7 @@ fun StorageScreen(
                 shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -104,20 +103,20 @@ fun StorageScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.VerifiedUser,
-                            contentDescription = "Manifest privacy status",
-                            tint = OfflineGreen,
+                            contentDescription = "Estado de permisos del manifiesto",
+                            tint = MaterialTheme.colorScheme.tertiary,
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
-                            text = "Manifest Permission Audit",
+                            text = "Auditoría de permisos",
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
-                    AuditRow("android.permission.INTERNET", "REMOVED (tools:node=\"remove\")")
-                    AuditRow("ACCESS_NETWORK_STATE", "REMOVED (tools:node=\"remove\")")
-                    AuditRow("READ_MEDIA_IMAGES / READ_EXTERNAL", "NOT DECLARED (Photo Picker)")
-                    AuditRow("WRITE_EXTERNAL_STORAGE", "maxSdkVersion=28 fallback only")
-                    AuditRow("EXIF Tags Written", "DateTime, GPS Lat/Lon, Description")
+                    AuditRow("android.permission.INTERNET", "ELIMINADO (tools:node=\"remove\")")
+                    AuditRow("ACCESS_NETWORK_STATE", "ELIMINADO (tools:node=\"remove\")")
+                    AuditRow("READ_MEDIA_IMAGES / READ_EXTERNAL", "NO DECLARADO (Selector de fotos)")
+                    AuditRow("WRITE_EXTERNAL_STORAGE", "Solo respaldo maxSdkVersion=28")
+                    AuditRow("Etiquetas EXIF escritas", "Fecha/hora, GPS Lat/Lon, Descripción")
                 }
             }
         }
@@ -127,7 +126,7 @@ fun StorageScreen(
                 shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -140,17 +139,17 @@ fun StorageScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.LocationSearching,
-                            contentDescription = "Offline UTM projection",
+                            contentDescription = "Proyección UTM local",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
                         Text(
-                            text = "Offline WGS84 → UTM Check",
+                            text = "Prueba local WGS84 → UTM",
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
                     Text(
-                        text = "Reference WGS84: -33.047238, -71.612688 (Central Chile)",
+                        text = "Referencia WGS84: -33.047238, -71.612688 (Chile central)",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -164,13 +163,13 @@ fun StorageScreen(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                text = "Zone 18 (Fixed): ${zone18.formatForStamp()}",
-                                fontFamily = JetBrainsMono,
+                                text = "Zona 18 (Fija): ${zone18.formatForStamp()}",
+                                fontFamily = AtkinsonHyperlegible,
                                 style = MaterialTheme.typography.bodySmall
                             )
                             Text(
-                                text = "Zone 19 (Default): ${zone19.formatForStamp()}",
-                                fontFamily = JetBrainsMono,
+                                text = "Zona 19 (Por defecto): ${zone19.formatForStamp()}",
+                                fontFamily = AtkinsonHyperlegible,
                                 fontWeight = FontWeight.SemiBold,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.primary
@@ -195,7 +194,7 @@ private fun PathCard(
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -208,7 +207,7 @@ private fun PathCard(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Folder,
-                    contentDescription = "MediaStore folder",
+                    contentDescription = "Carpeta de MediaStore",
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp)
                 )
@@ -221,7 +220,7 @@ private fun PathCard(
             ) {
                 Text(
                     text = relativePath,
-                    fontFamily = JetBrainsMono,
+                    fontFamily = AtkinsonHyperlegible,
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
                 )
@@ -240,13 +239,13 @@ private fun AuditRow(permission: String, status: String) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = permission,
-            fontFamily = JetBrainsMono,
+            fontFamily = AtkinsonHyperlegible,
             style = MaterialTheme.typography.labelMedium
         )
         Text(
             text = status,
             style = MaterialTheme.typography.bodySmall,
-            color = OfflineGreen
+            color = MaterialTheme.colorScheme.tertiary
         )
     }
 }

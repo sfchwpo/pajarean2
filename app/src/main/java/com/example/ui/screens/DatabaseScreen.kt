@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -45,9 +44,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.local.CaptureStatus
 import com.example.data.local.CaptureWithDetails
 import com.example.data.local.SpeciesCatalogEntry
-import com.example.ui.theme.AmberSignal
-import com.example.ui.theme.JetBrainsMono
-import com.example.ui.theme.OfflineGreen
+import com.example.ui.theme.AtkinsonHyperlegible
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -84,11 +81,11 @@ fun DatabaseScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "SQLite Repository",
+                        text = "Base de datos",
                         style = MaterialTheme.typography.headlineMedium
                     )
                     Text(
-                        text = "Drafts stay pinned at top • Offline Room DB",
+                        text = "Borradores fijados arriba • SQLite local",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -97,13 +94,7 @@ fun DatabaseScreen(
                     onClick = onCreateDraft,
                     modifier = Modifier.testTag("create_draft_button")
                 ) {
-                    /*Icon(
-                        imageVector = Icons.Rounded.Add,
-                        contentDescription = "Add sample draft capture",
-                        modifier = Modifier.size(18.dp)
-                    )*/
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Draft")
+                    Text("Borrador")
                 }
             }
         }
@@ -121,11 +112,11 @@ fun DatabaseScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Download,
-                        contentDescription = "Vista Previa CSV",
+                        contentDescription = "Vista previa CSV",
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Vista Previa CSV")
+                    Text("Vista previa")
                 }
                 OutlinedButton(
                     onClick = onShareCsv,
@@ -136,7 +127,7 @@ fun DatabaseScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Share,
-                        contentDescription = "Exportar CSV via Android Share Sheet",
+                        contentDescription = "Compartir CSV",
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -151,7 +142,7 @@ fun DatabaseScreen(
                     shape = MaterialTheme.shapes.medium,
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -162,11 +153,11 @@ fun DatabaseScreen(
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Text(
-                            text = "Ningún registro en SQLite",
+                            text = "Sin registros en SQLite",
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
-                            text = "Tap + Draft to verify captures, species_groups, detection_boxes, and manual override balancing.",
+                            text = "Pulsa Borrador para probar capturas, grupos de especies, cajas y ajuste manual.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -188,14 +179,14 @@ fun DatabaseScreen(
         item {
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "Local Species JSON (Accent-Insensitive)",
+                text = "Especies locales (búsqueda sin tildes)",
                 style = MaterialTheme.typography.titleMedium
             )
             Spacer(modifier = Modifier.height(4.dp))
             OutlinedTextField(
                 value = speciesQuery,
                 onValueChange = onQueryChange,
-                placeholder = { Text("Intenta \"tagua\" o \"aguila\"…") },
+                placeholder = { Text("Ej: \"tagua\" o \"aguila\"…") },
                 leadingIcon = {
                     Icon(Icons.Rounded.Search, contentDescription = "Buscar especies")
                 },
@@ -219,7 +210,7 @@ fun DatabaseScreen(
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 0.dp,
                 shadowElevation = 0.dp,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onPinSpecies(species) }
@@ -275,7 +266,7 @@ private fun CaptureRecordCard(
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier
             .fillMaxWidth()
             .testTag("capture_card_${detail.capture.id}")
@@ -302,15 +293,15 @@ private fun CaptureRecordCard(
                         shape = RoundedCornerShape(999.dp)
                     ) {
                         Text(
-                            text = if (isDraft) "DRAFT" else "COMPLETE",
+                            text = if (isDraft) "BORRADOR" else "COMPLETO",
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (isDraft) AmberSignal else OfflineGreen,
+                            color = if (isDraft) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
                     Text(
-                        text = detail.capture.pointCode.ifBlank { "No point" },
-                        fontFamily = JetBrainsMono,
+                        text = detail.capture.pointCode.ifBlank { "Sin punto" },
+                        fontFamily = AtkinsonHyperlegible,
                         fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.titleSmall
                     )
@@ -322,14 +313,14 @@ private fun CaptureRecordCard(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.DeleteOutline,
-                        contentDescription = "Borrar registro",
+                        contentDescription = "Eliminar registro",
                         tint = MaterialTheme.colorScheme.error
                     )
                 }
             }
 
             Text(
-                text = "$formattedDate UTM ${detail.capture.utmZone} (det: ${detail.capture.countDetected}, boxes: ${detail.activeBoxes.size})",
+                text = "$formattedDate • UTM ${detail.capture.utmZone} • Total: ${detail.effectiveTotal} (det: ${detail.capture.countDetected}, cajas: ${detail.activeBoxes.size})",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

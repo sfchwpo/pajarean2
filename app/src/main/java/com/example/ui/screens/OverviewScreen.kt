@@ -2,7 +2,6 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,15 +14,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,20 +31,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.R
 import com.example.data.geo.UtmConverter
 import com.example.data.settings.SurveySettings
 import com.example.ui.theme.AmberSignal
-import com.example.ui.theme.JetBrainsMono
-import com.example.ui.theme.OfflineGreen
-import com.example.ui.theme.Pine700
-import com.example.ui.theme.Pine800
+import com.example.ui.theme.AtkinsonHyperlegible
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -81,36 +70,33 @@ fun OverviewScreen(
             accuracyMeters = 4f
         )
     }
+    val draftLabel = if (draftCount == 1) "1 borrador pendiente" else "$draftCount borradores pendientes"
 
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .testTag("overview_screen"),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item {
-            HeroBanner()
-        }
-
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 MetricTile(
-                    label = "SQLite Captures",
+                    label = "Capturas SQLite",
                     value = totalCaptures.toString(),
-                    caption = "$draftCount drafts pending",
+                    caption = draftLabel,
                     onClick = onJumpToDatabase,
                     modifier = Modifier
                         .weight(1f)
                         .testTag("metric_captures_card")
                 )
                 MetricTile(
-                    label = "Active Boxes",
+                    label = "Cajas activas",
                     value = activeBoxCount.toString(),
-                    caption = "$catalogSize species JSON",
+                    caption = "$catalogSize especies locales",
                     onClick = onJumpToDatabase,
                     modifier = Modifier
                         .weight(1f)
@@ -134,9 +120,9 @@ fun OverviewScreen(
                         .testTag("metric_settings_card")
                 )
                 MetricTile(
-                    label = "JPEG Stamp",
+                    label = "Sello JPEG",
                     value = "${settings.jpegQuality}%",
-                    caption = "±${settings.gpsAmberThresholdMeters} m alert",
+                    caption = "Alerta ±${settings.gpsAmberThresholdMeters} m",
                     onClick = onJumpToStorage,
                     modifier = Modifier
                         .weight(1f)
@@ -155,87 +141,7 @@ fun OverviewScreen(
             )
         }
 
-        item {
-            Step1ChecklistCard()
-        }
-
         item { Spacer(modifier = Modifier.height(8.dp)) }
-    }
-}
-
-@Composable
-private fun HeroBanner() {
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = Pine800,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, Pine700),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Box(modifier = Modifier.padding(20.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Surface(
-                        color = Color(0x332D8A68),
-                        shape = RoundedCornerShape(999.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                        ) {
-                            Text(
-                                text = "OFFLINE • ZERO INTERNET",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFFD5F5E7)
-                            )
-                        }
-                    }
-
-                    Text(
-                        text = "STEP 1",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = AmberSignal
-                    )
-                }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_launcher_art_1798482871665),
-                        contentDescription = "Pajareando emblem",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(58.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = "Pajareando",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = Color(0xFFF5F3ED)
-                        )
-                        Text(
-                            text = "Android Field Bird Survey Foundation",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFFC2D4CC)
-                        )
-                    }
-                }
-
-                Text(
-                    text = "SQLite (Room) schema, DataStore settings provider, offline WGS84→UTM projection, and scoped MediaStore EXIF helper are ready for Step 2 (Camera & Detection).",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFFDCE7E2)
-                )
-            }
-        }
     }
 }
 
@@ -253,29 +159,35 @@ private fun MetricTile(
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
         modifier = modifier
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
             )
             Text(
                 text = value,
-                fontFamily = JetBrainsMono,
+                fontFamily = AtkinsonHyperlegible,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 24.sp,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center
             )
             Text(
                 text = caption,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
             )
         }
     }
@@ -293,7 +205,7 @@ private fun StampBandLivePreview(
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -306,13 +218,13 @@ private fun StampBandLivePreview(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Stamp Band Live Preview",
+                    text = "Vista previa del sello",
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(
-                    text = if (showBoxes) "BOXES ON" else "BOXES OFF",
+                    text = if (showBoxes) "CAJAS SÍ" else "CAJAS NO",
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (showBoxes) AmberSignal else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = if (showBoxes) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -322,7 +234,7 @@ private fun StampBandLivePreview(
                     .clip(RoundedCornerShape(10.dp))
                     .background(Color.Black)
             ) {
-                // Top black band
+                // Banda negra superior
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -332,47 +244,43 @@ private fun StampBandLivePreview(
                 ) {
                     Text(
                         text = "$dateTimeLine   Punto $pointCode",
-                        fontFamily = JetBrainsMono,
+                        fontFamily = AtkinsonHyperlegible,
                         fontSize = 11.sp,
                         color = Color.White
                     )
                     if (showCoords) {
                         Text(
                             text = coordLine,
-                            fontFamily = JetBrainsMono,
+                            fontFamily = AtkinsonHyperlegible,
                             fontSize = 10.sp,
                             color = Color(0xFFE0E0E0)
                         )
                     }
                 }
 
-                // Untouched central frame mock canvas
+                // Foto central intacta entre bandas (franjas planas sin degradado)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(16f / 7f)
                 ) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
-                        // Flat solid sky band
                         drawRect(
                             color = Color(0xFF3A5C57),
                             topLeft = Offset.Zero,
                             size = Size(size.width, size.height * 0.58f)
                         )
-                        // Flat solid water band
                         drawRect(
                             color = Color(0xFF284742),
                             topLeft = Offset(0f, size.height * 0.58f),
                             size = Size(size.width, size.height * 0.42f)
                         )
-                        // Horizon line
                         drawLine(
                             color = Color(0x55FFFFFF),
                             start = Offset(0f, size.height * 0.58f),
                             end = Offset(size.width, size.height * 0.58f),
                             strokeWidth = 2f
                         )
-                        // Three subtle bird silhouettes
                         val birds = listOf(
                             Offset(size.width * 0.24f, size.height * 0.52f),
                             Offset(size.width * 0.49f, size.height * 0.47f),
@@ -404,7 +312,7 @@ private fun StampBandLivePreview(
                         }
                     }
                     Text(
-                        text = "Photo untouched inside bands",
+                        text = "Foto sin texto encima",
                         style = MaterialTheme.typography.labelSmall,
                         color = Color(0xCCFFFFFF),
                         modifier = Modifier
@@ -413,7 +321,7 @@ private fun StampBandLivePreview(
                     )
                 }
 
-                // Bottom black band
+                // Banda negra inferior
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -423,76 +331,23 @@ private fun StampBandLivePreview(
                 ) {
                     Text(
                         text = "Tagua común – 2",
-                        fontFamily = JetBrainsMono,
+                        fontFamily = AtkinsonHyperlegible,
                         fontSize = 11.sp,
                         color = Color.White
                     )
                     Text(
                         text = "Sin asignar – 1",
-                        fontFamily = JetBrainsMono,
+                        fontFamily = AtkinsonHyperlegible,
                         fontSize = 11.sp,
                         color = Color(0xFFD0D0D0)
                     )
                     Text(
                         text = "Total: 3",
-                        fontFamily = JetBrainsMono,
+                        fontFamily = AtkinsonHyperlegible,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = AmberSignal
                     )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Step1ChecklistCard() {
-    val modules = listOf(
-        "SQLite Schema & Repository" to "captures, species_groups, detection_boxes, recent_species (Room + Flow)",
-        "Settings Provider" to "DataStore Preferences + StateFlow (UTM, sensitivity, GPS alert, point code)",
-        "MediaStore & EXIF Helper" to "Scoped storage Originals/Stamped, IS_PENDING atomic commit, FileProvider CSV",
-        "Regional Species JSON" to "Offline accent-insensitive search & recent-picks ordering"
-    )
-    Card(
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Text(
-                text = "Step 1 Foundation Modules",
-                style = MaterialTheme.typography.titleMedium
-            )
-            modules.forEach { (title, subtitle) ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.CheckCircle,
-                        contentDescription = "Ready",
-                        tint = OfflineGreen,
-                        modifier = Modifier
-                            .padding(top = 2.dp)
-                            .size(18.dp)
-                    )
-                    Column {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleSmall
-                        )
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                 }
             }
         }

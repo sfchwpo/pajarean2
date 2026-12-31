@@ -1,16 +1,20 @@
 package com.example.ui.viewmodel
 
 import android.content.Intent
+import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.AppContainer
 import com.example.data.geo.UtmConverter
+import java.io.File
 import com.example.data.local.CaptureWithDetails
 import com.example.data.local.CoordSource
 import com.example.data.local.CoordinateFormat
 import com.example.data.local.DetectionSensitivity
 import com.example.data.local.SpeciesCatalogEntry
+import com.example.data.local.ThemeMode
 import com.example.data.local.UtmZoneMode
 import com.example.data.media.MediaStoreHelper
 import com.example.data.repository.BirdSurveyRepository
@@ -27,10 +31,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 enum class FoundationTab(val label: String) {
-    OVERVIEW("Overview"),
-    DATABASE("SQLite"),
-    SETTINGS("Settings"),
-    STORAGE("Storage")
+    OVERVIEW("Inicio"),
+    CAMERA("Cámara"),
+    DATABASE("Base de datos"),
+    SETTINGS("Ajustes"),
+    STORAGE("Almacenamiento")
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -51,6 +56,9 @@ class FoundationViewModel(
 
     private val _csvPreview = MutableStateFlow<String?>(null)
     val csvPreview: StateFlow<String?> = _csvPreview.asStateFlow()
+
+    private val _isSavingDraft = MutableStateFlow(false)
+    val isSavingDraft: StateFlow<Boolean> = _isSavingDraft.asStateFlow()
 
     val settings: StateFlow<SurveySettings> = settingsProvider.settingsFlow
         .stateIn(
@@ -97,6 +105,10 @@ class FoundationViewModel(
         _statusBanner.value = null
     }
 
+    fun showMessage(message: String) {
+        _statusBanner.value = message
+    }
+
     fun dismissCsvPreview() {
         _csvPreview.value = null
     }
@@ -134,9 +146,18 @@ class FoundationViewModel(
         settingsProvider.setJpegQuality(quality)
     }
 
+    fun setThemeMode(mode: ThemeMode) = viewModelScope.launch {
+        settingsProvider.setThemeMode(mode)
+    }
+
+    fun toggleThemeMode(currentlyDark: Boolean) = viewModelScope.launch {
+        val next = if (currentlyDark) ThemeMode.LIGHT else ThemeMode.DARK
+        settingsProvider.setThemeMode(next)
+    }
+
     fun resetSettings() = viewModelScope.launch {
         settingsProvider.resetToDefaults()
-        _statusBanner.value = "Settings reset to Phase 1 defaults"
+        _statusBanner.value = "Ajustes restablecidos a valores por defecto"
     }
 
     // SQLite schema verification helpers (real Room writes!)
@@ -164,12 +185,12 @@ class FoundationViewModel(
                 BoxDraft(0.58f, 0.33f, 0.67f, 0.48f, 0.64f)
             )
         )
-        _statusBanner.value = "Saved draft #$id ($pointCode) to SQLite"
+        _statusBanner.value = "Borrador #$id ($pointCode) guardado en SQLite"
     }
 
     fun applyManualOverride(detail: CaptureWithDetails, newTotal: Int) = viewModelScope.launch {
         repository.updateManualCount(detail.capture.id, newTotal)
-        _statusBanner.value = "Manual count override set to $newTotal"
+        _statusBanner.value = "Total manual ajustado a $newTotal"
     }
 
     fun finalizeCapture(detail: CaptureWithDetails) = viewModelScope.launch {
@@ -178,17 +199,17 @@ class FoundationViewModel(
             captureId = detail.capture.id,
             stampedPath = "${mediaStoreHelper.stampedRelativePath}/$stampedName"
         )
-        _statusBanner.value = "Finalized #${detail.capture.id} (empty groups pruned)"
+        _statusBanner.value = "Registro #${detail.capture.id} finalizado (grupos vacíos limpiados)"
     }
 
     fun deleteCapture(captureId: Long) = viewModelScope.launch {
         repository.deleteCapture(captureId)
-        _statusBanner.value = "Deleted capture #$captureId"
+        _statusBanner.value = "Registro #$captureId eliminado"
     }
 
     fun recordRecentSpecies(entry: SpeciesCatalogEntry) = viewModelScope.launch {
         repository.recordRecentSpecies(entry.commonName, entry.scientificName)
-        _statusBanner.value = "Pinned '${entry.commonName}' to recent species"
+        _statusBanner.value = "'${entry.commonName}' fijada en recientes"
     }
 
     fun previewCsvExport() {
@@ -200,6 +221,89 @@ class FoundationViewModel(
         val csv = repository.buildCsvExport(captures.value)
         val intent = mediaStoreHelper.createCsvShareIntent(csv)
         onIntentReady(intent)
+    }
+
+    /**
+     * Auto-saves a freshly captured CameraX file immediately as a DRAFT in SQLite and mirrors
+     * the untouched original JPEG to Pictures/AvesCount/Originals.
+     */
+    fun saveCapturedPhotoFile(photoFile: File, timestampMillis: Long) = viewModelScope.launch {
+        _isSavingDraft.value = true
+        try {
+            val currentSettings = settings.value
+            val pointCode = currentSettings.stickyPointCode.ifBlank { "PMF-03" }
+            val saved = mediaStoreHelper.saveOriginalBytes(
+                jpegBytes = photoFile.readBytes(),
+                pointCode = pointCode,
+                timestampMillis = timestampMillis,
+                exportToGallery = true
+            )
+            // Remove duplicate intermediate file created by CameraX callback
+            if (photoFile.absolutePath != saved.internalFile.absolutePath) {
+                photoFile.delete()
+            }
+            val bounds = readImageBounds(saved.internalFile)
+            val zoneLabel = "${currentSettings.utmZoneMode.fixedZone ?: 19}H"
+            val id = repository.createDraftCapture(
+                pointCode = pointCode,
+                originalPath = saved.internalFile.absolutePath,
+                originalUri = saved.mediaStoreUri?.toString(),
+                imageWidth = bounds.first,
+                imageHeight = bounds.second,
+                coordSource = CoordSource.NONE,
+                utmZone = zoneLabel,
+                createdAtMillis = timestampMillis
+            )
+            _statusBanner.value = "Foto guardada como borrador #$id ($pointCode)"
+            _selectedTab.value = FoundationTab.DATABASE
+        } catch (e: Exception) {
+            _statusBanner.value = "Error al guardar borrador: ${e.message ?: "intenta de nuevo"}"
+        } finally {
+            _isSavingDraft.value = false
+        }
+    }
+
+    /**
+     * Copies an image selected via the zero-permission Android Photo Picker directly into
+     * draft storage + MediaStore Originals + SQLite captures.
+     */
+    fun importPhotoFromUri(uri: Uri) = viewModelScope.launch {
+        _isSavingDraft.value = true
+        try {
+            val currentSettings = settings.value
+            val pointCode = currentSettings.stickyPointCode.ifBlank { "PMF-03" }
+            val timestamp = System.currentTimeMillis()
+            val saved = mediaStoreHelper.saveOriginalFromUri(
+                sourceUri = uri,
+                pointCode = pointCode,
+                timestampMillis = timestamp,
+                exportToGallery = true
+            )
+            val bounds = readImageBounds(saved.internalFile)
+            val zoneLabel = "${currentSettings.utmZoneMode.fixedZone ?: 19}H"
+            val id = repository.createDraftCapture(
+                pointCode = pointCode,
+                originalPath = saved.internalFile.absolutePath,
+                originalUri = saved.mediaStoreUri?.toString(),
+                imageWidth = bounds.first,
+                imageHeight = bounds.second,
+                coordSource = CoordSource.NONE,
+                utmZone = zoneLabel,
+                createdAtMillis = timestamp
+            )
+            _statusBanner.value = "Foto importada como borrador #$id ($pointCode)"
+            _selectedTab.value = FoundationTab.DATABASE
+        } catch (e: Exception) {
+            _statusBanner.value = "No se pudo importar la foto: ${e.message ?: "error"}"
+        } finally {
+            _isSavingDraft.value = false
+        }
+    }
+
+    private fun readImageBounds(file: File): Pair<Int, Int> {
+        val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.absolutePath, opts)
+        return (opts.outWidth.coerceAtLeast(0)) to (opts.outHeight.coerceAtLeast(0))
     }
 
     class Factory(private val container: AppContainer) : ViewModelProvider.Factory {
