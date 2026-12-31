@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.geo.UtmConverter
 import com.example.data.settings.SurveySettings
-import com.example.ui.theme.AmberSignal
+import com.example.ui.theme.NightPrimary
 import com.example.ui.theme.AtkinsonHyperlegible
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -266,12 +266,12 @@ private fun StampBandLivePreview(
                 ) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         drawRect(
-                            color = Color(0xFF3A5C57),
+                            color = Color(0xFF3D6A87),
                             topLeft = Offset.Zero,
                             size = Size(size.width, size.height * 0.58f)
                         )
                         drawRect(
-                            color = Color(0xFF284742),
+                            color = Color(0xFF28495F),
                             topLeft = Offset(0f, size.height * 0.58f),
                             size = Size(size.width, size.height * 0.42f)
                         )
@@ -288,18 +288,18 @@ private fun StampBandLivePreview(
                         )
                         birds.forEach { center ->
                             drawCircle(
-                                color = Color(0xFF0E1715),
+                                color = Color(0xFF08131B),
                                 radius = size.minDimension * 0.08f,
                                 center = center
                             )
                             drawOval(
-                                color = Color(0xFF0E1715),
+                                color = Color(0xFF08131B),
                                 topLeft = Offset(center.x - size.minDimension * 0.14f, center.y),
                                 size = Size(size.minDimension * 0.28f, size.minDimension * 0.11f)
                             )
                             if (showBoxes) {
                                 drawRoundRect(
-                                    color = AmberSignal,
+                                    color = NightPrimary,
                                     topLeft = Offset(
                                         center.x - size.minDimension * 0.18f,
                                         center.y - size.minDimension * 0.12f
@@ -346,7 +346,7 @@ private fun StampBandLivePreview(
                         fontFamily = AtkinsonHyperlegible,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = AmberSignal
+                        color = NightPrimary
                     )
                 }
             }
