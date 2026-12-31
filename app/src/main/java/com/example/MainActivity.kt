@@ -158,7 +158,9 @@ private fun AvesCountFoundationShell(viewModel: FoundationViewModel, onOpenCamer
                                 val selected = selectedTab == tab
                                 NavigationBarItem(
                                     selected = selected,
-                                    onClick = { viewModel.selectTab(tab) },
+                                    onClick = {
+                                        if (tab == FoundationTab.CAMERA) onOpenCamera() else viewModel.selectTab(tab)
+                                    },
                                     icon = { TabIcon(tab, selected) },
                                     alwaysShowLabel = false,
                                     modifier = Modifier.testTag("nav_tab_${tab.name.lowercase()}")
@@ -183,7 +185,9 @@ private fun AvesCountFoundationShell(viewModel: FoundationViewModel, onOpenCamer
                             val selected = selectedTab == tab
                             NavigationRailItem(
                                 selected = selected,
-                                onClick = { viewModel.selectTab(tab) },
+                                onClick = {
+                                    if (tab == FoundationTab.CAMERA) onOpenCamera() else viewModel.selectTab(tab)
+                                },
                                 icon = { TabIcon(tab, selected) },
                                 alwaysShowLabel = false,
                                 modifier = Modifier.testTag("rail_tab_${tab.name.lowercase()}")
@@ -217,6 +221,8 @@ private fun AvesCountFoundationShell(viewModel: FoundationViewModel, onOpenCamer
                                 onJumpToStorage = { viewModel.selectTab(FoundationTab.STORAGE) }
                             )
 
+                            FoundationTab.CAMERA -> onOpenCamera()
+
                             FoundationTab.DATABASE -> DatabaseScreen(
                                 captures = captures,
                                 speciesQuery = speciesQuery,
@@ -239,6 +245,7 @@ private fun AvesCountFoundationShell(viewModel: FoundationViewModel, onOpenCamer
 
                             FoundationTab.SETTINGS -> SettingsScreen(
                                 settings = settings,
+                                onThemeModeChange = viewModel::setThemeMode,
                                 onStickyPointChange = viewModel::setStickyPointCode,
                                 onSensitivityChange = viewModel::setSensitivity,
                                 onCoordFormatChange = viewModel::setCoordinateFormat,
@@ -298,6 +305,7 @@ private fun AvesCountFoundationShell(viewModel: FoundationViewModel, onOpenCamer
 private fun TabIcon(tab: FoundationTab, selected: Boolean) {
     val icon = when (tab) {
         FoundationTab.OVERVIEW -> if (selected) Icons.Rounded.Dashboard else Icons.Outlined.Dashboard
+        FoundationTab.CAMERA -> Icons.Rounded.CameraAlt
         FoundationTab.DATABASE -> if (selected) Icons.Rounded.Storage else Icons.Outlined.Storage
         FoundationTab.SETTINGS -> if (selected) Icons.Rounded.Tune else Icons.Outlined.Tune
         FoundationTab.STORAGE -> if (selected) Icons.Rounded.Folder else Icons.Outlined.Folder
