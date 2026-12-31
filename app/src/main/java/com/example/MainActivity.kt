@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -23,11 +24,13 @@ import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +47,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -52,6 +58,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.capture.CaptureFlow
+import com.example.capture.CaptureViewModel
 import com.example.ui.screens.DatabaseScreen
 import com.example.ui.screens.OverviewScreen
 import com.example.ui.screens.SettingsScreen
@@ -71,14 +79,26 @@ class MainActivity : ComponentActivity() {
                 val vm: FoundationViewModel = viewModel(
                     factory = FoundationViewModel.Factory(appContainer)
                 )
-                AvesCountFoundationShell(viewModel = vm)
+                val captureVm: CaptureViewModel = viewModel(
+                    factory = CaptureViewModel.Factory(application, appContainer)
+                )
+                var capturing by rememberSaveable { mutableStateOf(false) }
+                if (capturing) {
+                    CaptureFlow(
+                        viewModel = captureVm,
+                        onExit = { capturing = false },
+                        modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)
+                    )
+                } else {
+                    AvesCountFoundationShell(viewModel = vm, onOpenCamera = { capturing = true })
+                }
             }
         }
     }
 }
 
 @Composable
-private fun AvesCountFoundationShell(viewModel: FoundationViewModel) {
+private fun AvesCountFoundationShell(viewModel: FoundationViewModel, onOpenCamera: () -> Unit) {
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val captures by viewModel.captures.collectAsStateWithLifecycle()
@@ -111,6 +131,16 @@ private fun AvesCountFoundationShell(viewModel: FoundationViewModel) {
         Scaffold(
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            floatingActionButton = {
+                if (selectedTab == FoundationTab.OVERVIEW) {
+                    ExtendedFloatingActionButton(
+                        onClick = onOpenCamera,
+                        icon = { Icon(Icons.Rounded.CameraAlt, contentDescription = null) },
+                        text = { Text("Capturar") },
+                        modifier = Modifier.testTag("open_camera_fab")
+                    )
+                }
+            },
             bottomBar = {
                 if (!useRail) {
                     Column {

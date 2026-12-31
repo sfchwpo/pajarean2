@@ -2,6 +2,8 @@ package com.example
 
 import android.content.Context
 import com.example.data.local.AvesCountDatabase
+import com.example.data.location.BestFixLocator
+import com.example.detection.BirdDetector
 import com.example.data.local.SpeciesCatalog
 import com.example.data.media.MediaStoreHelper
 import com.example.data.repository.BirdSurveyRepository
@@ -37,4 +39,8 @@ class AppContainer(context: Context) {
     val mediaStoreHelper: MediaStoreHelper by lazy {
         MediaStoreHelper(appContext)
     }
+
+    val birdDetector: BirdDetector by lazy { BirdDetector(appContext) }
+
+    val locator: BestFixLocator by lazy { BestFixLocator(appContext) }
 }
