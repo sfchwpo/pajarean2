@@ -12,7 +12,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * Offline MediaPipe ObjectDetector (assets/efficientdet_lite0.tflite), "bird" only.
- * Runs 640 px tiles (20% overlap) plus a full-frame pass, merged with NMS (IoU 0.5).
+ * Full-frame pass first; 640 px tiles (20% overlap) only as a fallback. Merged with NMS (IoU 0.5)
+ * plus nested-box suppression so one bird is not counted twice.
  */
 class BirdDetector(private val context: Context) {
 
@@ -32,9 +33,10 @@ class BirdDetector(private val context: Context) {
                 val all = mutableListOf<PxBox>()
                 // Full-frame pass
                 all += run(detector, bitmap, 0, 0)
-                // Tile passes (skipped when the frame is itself a single tile)
+                // Tile passes only when the full frame found nothing (or the photo is huge): tiling a frame
+                // that already has a detection mostly produces partial-bird duplicates.
                 val tiles = DetectionGeometry.planTiles(w, h)
-                if (tiles.size > 1) {
+                if (tiles.size > 1 && DetectionGeometry.shouldTile(all.size, w, h)) {
                     for (t in tiles) {
                         val crop = Bitmap.createBitmap(bitmap, t.x, t.y, t.width, t.height)
                         try {
@@ -44,7 +46,9 @@ class BirdDetector(private val context: Context) {
                         }
                     }
                 }
-                DetectionGeometry.nms(all.map { it.clampTo(w.toFloat(), h.toFloat()) })
+                DetectionGeometry.suppressContained(
+                    DetectionGeometry.nms(all.map { it.clampTo(w.toFloat(), h.toFloat()) })
+                )
                     .filter { it.area > 0f }
                     .sortedWith(compareBy({ it.top }, { it.left }))
                     .map {

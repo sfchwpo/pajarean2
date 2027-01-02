@@ -25,17 +25,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.GpsFixed
-import androidx.compose.material.icons.filled.GpsOff
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -71,6 +72,7 @@ private fun requiredPermissions(): Array<String> = buildList {
 @Composable
 fun CameraScreen(
     viewModel: CaptureViewModel,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -83,6 +85,8 @@ fun CameraScreen(
     var hasCamera by remember { mutableStateOf(granted(Manifest.permission.CAMERA)) }
     var hasLocation by remember { mutableStateOf(granted(Manifest.permission.ACCESS_FINE_LOCATION)) }
     var asked by remember { mutableStateOf(false) }
+    var editingPoint by remember { mutableStateOf(false) }
+    var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -110,6 +114,7 @@ fun CameraScreen(
     LaunchedEffect(hasLocation) {
         while (hasLocation) {
             viewModel.locator.currentBest()
+            nowMillis = System.currentTimeMillis()
             delay(1000)
         }
     }
@@ -150,24 +155,74 @@ fun CameraScreen(
             }
         }
 
-        // Top: GPS chip + point code
-        Column(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            GpsChip(
-                hasPermission = hasLocation,
-                accuracy = fix?.accuracyMeters,
-                amberThreshold = settings.gpsAmberThresholdMeters
-            )
-            OutlinedTextField(
-                value = pointCode.orEmpty(),
-                onValueChange = viewModel::onPointCodeChange,
-                label = { Text("Código de punto") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().testTag("point_code_field"),
-                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                    focusedTextColor = Color.White, unfocusedTextColor = Color.White,
-                    focusedContainerColor = Color(0x99000000), unfocusedContainerColor = Color(0x99000000),
-                    focusedLabelColor = Color.White, unfocusedLabelColor = Color.LightGray
+        // Top: live stamp preview (same text that is burned into the photo) + settings
+        Row(
+            Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top
+        ) {
+            val fixNow = fix
+            val amber = fixNow != null && fixNow.accuracyMeters > settings.gpsAmberThresholdMeters
+            val dot = when {
+                !hasLocation || fixNow == null -> GpsGrey
+                amber -> GpsAmber
+                else -> GpsGreen
+            }
+            val lines = StampText.topLines(
+                StampInfo(
+                    capturedAtMillis = nowMillis,
+                    pointCode = pointCode.orEmpty(),
+                    latitude = fixNow?.latitude,
+                    longitude = fixNow?.longitude,
+                    accuracyMeters = fixNow?.accuracyMeters,
+                    total = 0,
+                    showCoordinates = true,
+                    coordinateFormat = settings.coordinateFormat,
+                    utmZoneMode = settings.utmZoneMode
                 )
+            )
+            Column(
+                Modifier.clip(RoundedCornerShape(10.dp)).background(Color(0x99000000))
+                    .clickable { editingPoint = true }
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                    .testTag("point_code_field"),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                lines.forEach { Text(it, color = Color.White, style = MaterialTheme.typography.labelMedium, fontFamily = FontFamily.Monospace) }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("gps_chip")) {
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(dot))
+                    Spacer(Modifier.size(6.dp))
+                    Text(
+                        when {
+                            !hasLocation -> "GPS sin permiso"
+                            fixNow == null -> "Buscando GPS…"
+                            else -> "GPS ±${fixNow.accuracyMeters.toInt()} m"
+                        },
+                        color = Color.White, style = MaterialTheme.typography.labelMedium
+                    )
+                }
+            }
+            IconButton(
+                onClick = onOpenSettings,
+                modifier = Modifier.size(44.dp).clip(CircleShape).background(Color(0x99000000)).testTag("settings_button")
+            ) { Icon(Icons.Default.Settings, contentDescription = "Ajustes", tint = Color.White) }
+        }
+
+        if (editingPoint) {
+            var draft by remember { mutableStateOf(pointCode.orEmpty()) }
+            AlertDialog(
+                onDismissRequest = { editingPoint = false },
+                title = { Text("Código de punto") },
+                text = {
+                    OutlinedTextField(
+                        value = draft, onValueChange = { draft = it }, singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { viewModel.onPointCodeChange(draft); editingPoint = false }) { Text("Listo") }
+                },
+                dismissButton = { TextButton(onClick = { editingPoint = false }) { Text("Cancelar") } }
             )
         }
 
@@ -210,26 +265,6 @@ fun CameraScreen(
                     }
             )
             Spacer(Modifier.size(56.dp))
-        }
-    }
-}
-
-@Composable
-private fun GpsChip(hasPermission: Boolean, accuracy: Float?, amberThreshold: Int) {
-    val (label, color) = when {
-        !hasPermission -> "GPS sin permiso" to GpsGrey
-        accuracy == null -> "Buscando GPS…" to GpsGrey
-        accuracy > amberThreshold -> "GPS ±${accuracy.toInt()} m" to GpsAmber
-        else -> "GPS ±${accuracy.toInt()} m" to GpsGreen
-    }
-    Surface(shape = RoundedCornerShape(50), color = color, modifier = Modifier.testTag("gps_chip")) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                if (accuracy == null) Icons.Default.GpsOff else Icons.Default.GpsFixed,
-                contentDescription = "Estado GPS", tint = Color.White, modifier = Modifier.size(16.dp)
-            )
-            Spacer(Modifier.size(6.dp))
-            Text(label, color = Color.White, style = MaterialTheme.typography.labelLarge)
         }
     }
 }

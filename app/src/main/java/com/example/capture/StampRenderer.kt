@@ -49,7 +49,7 @@ object StampText {
     fun bottomLine(total: Int): String = "Aves: $total"
 }
 
-/** Black bands above and below the (untouched) photo; bands sit outside the photo. */
+/** Draws the stamp directly on the photo (translucent strips at top and bottom); the output keeps the photo's size. */
 object StampRenderer {
     fun render(photo: Bitmap, info: StampInfo): Bitmap {
         val w = photo.width
@@ -60,22 +60,24 @@ object StampRenderer {
 
         val top = StampText.topLines(info)
         val bottom = StampText.bottomLine(info.total)
-        val topH = (pad * 2 + lineH * top.size).toInt()
-        val bottomH = (pad * 2 + lineH).toInt()
+        val topH = pad * 2 + lineH * top.size
+        val bottomH = pad * 2 + lineH
 
-        val out = Bitmap.createBitmap(w, h + topH + bottomH, Bitmap.Config.ARGB_8888)
+        val out = photo.copy(Bitmap.Config.ARGB_8888, true)
         val canvas = Canvas(out)
-        canvas.drawColor(Color.BLACK)
-        canvas.drawBitmap(photo, 0f, topH.toFloat(), null)
 
         if (info.drawBoxes) {
             val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE; color = Color.YELLOW; strokeWidth = (w * 0.003f).coerceAtLeast(2f)
             }
             info.boxes.forEach {
-                canvas.drawRect(it.left * w, topH + it.top * h, it.right * w, topH + it.bottom * h, stroke)
+                canvas.drawRect(it.left * w, it.top * h, it.right * w, it.bottom * h, stroke)
             }
         }
+
+        val band = Paint().apply { color = Color.argb(150, 0, 0, 0) }
+        canvas.drawRect(0f, 0f, w.toFloat(), topH, band)
+        canvas.drawRect(0f, h - bottomH, w.toFloat(), h.toFloat(), band)
 
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE; this.textSize = textSize; typeface = Typeface.MONOSPACE
@@ -83,7 +85,7 @@ object StampRenderer {
         top.forEachIndexed { i, line ->
             canvas.drawText(line, pad, pad + lineH * (i + 1) - (lineH - textSize) / 2f - textSize * 0.2f, paint)
         }
-        canvas.drawText(bottom, pad, topH + h + pad + textSize, paint.apply { typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD) })
+        canvas.drawText(bottom, pad, h - bottomH + pad + textSize, paint.apply { typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD) })
         return out
     }
 }

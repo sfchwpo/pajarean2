@@ -30,6 +30,41 @@ object DetectionGeometry {
     const val OVERLAP = 0.20f
     const val IOU_THRESHOLD = 0.5f
 
+    /** Fraction of the smaller box that must lie inside another box to count as the same bird. */
+    const val CONTAINMENT_THRESHOLD = 0.7f
+
+    /** Photos whose long side exceeds this are always tiled (the model input is only ~320 px). */
+    const val LARGE_IMAGE_SIDE = 6000
+
+    /** Tile when the full-frame pass found nothing, or when the photo is huge. */
+    fun shouldTile(fullFrameCount: Int, width: Int, height: Int): Boolean =
+        fullFrameCount == 0 || max(width, height) > LARGE_IMAGE_SIDE
+
+    /** Share of the smaller box that lies inside the other one (1 = fully nested). */
+    fun containment(a: PxBox, b: PxBox): Float {
+        val iw = min(a.right, b.right) - max(a.left, b.left)
+        val ih = min(a.bottom, b.bottom) - max(a.top, b.top)
+        if (iw <= 0f || ih <= 0f) return 0f
+        val smaller = min(a.area, b.area)
+        return if (smaller <= 0f) 0f else (iw * ih) / smaller
+    }
+
+    /**
+     * Collapses nested boxes (e.g. a tile box on a bird's head inside the full-frame box of the whole bird),
+     * which IoU-based NMS keeps because their IoU is low. The larger box of a nested pair wins.
+     */
+    fun suppressContained(boxes: List<PxBox>, threshold: Float = CONTAINMENT_THRESHOLD): List<PxBox> {
+        val kept = mutableListOf<PxBox>()
+        for (b in boxes.sortedByDescending { it.score }) {
+            val i = kept.indexOfFirst { containment(it, b) >= threshold }
+            when {
+                i < 0 -> kept += b
+                b.area > kept[i].area -> kept[i] = b
+            }
+        }
+        return kept
+    }
+
     /** Start offsets along one axis; last tile is clamped to dim - tile so edges are always covered. */
     fun axisOffsets(dim: Int, tile: Int = TILE_SIZE, overlap: Float = OVERLAP): List<Int> {
         if (dim <= tile) return listOf(0)

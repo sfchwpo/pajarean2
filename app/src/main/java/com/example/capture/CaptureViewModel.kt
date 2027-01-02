@@ -194,6 +194,13 @@ class CaptureViewModel(
         viewModelScope.launch { repository.updateManualCount(review.captureId, n) }
     }
 
+    /** +1 / -1 on the shown total (stored as the manual override; never below 0). */
+    fun adjustTotal(delta: Int) {
+        val review = _phase.value as? CapturePhase.Review ?: return
+        val current = capture.value?.effectiveTotal ?: return
+        viewModelScope.launch { repository.updateManualCount(review.captureId, (current + delta).coerceIn(0, 999_999)) }
+    }
+
     fun discardReview() {
         // The draft stays in the database (auto-saved); just go back to the camera.
         _reviewBitmap.value = null

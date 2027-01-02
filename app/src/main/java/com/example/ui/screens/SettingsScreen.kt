@@ -23,6 +23,15 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -50,8 +59,11 @@ fun SettingsScreen(
     onDrawBoxesChange: (Boolean) -> Unit,
     onJpegQualityChange: (Int) -> Unit,
     onResetDefaults: () -> Unit,
+    onExportCsv: () -> Unit,
+    onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var advanced by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -60,16 +72,11 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Column {
-                Text(
-                    text = "Ajustes",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                Text(
-                    text = "Guardados localmente en este teléfono sin conexión",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack, modifier = Modifier.testTag("settings_back")) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Volver")
+                }
+                Text(text = "Ajustes", style = MaterialTheme.typography.headlineMedium)
             }
         }
 
@@ -88,11 +95,6 @@ fun SettingsScreen(
                         )
                     }
                 }
-                Text(
-                    text = "Claro (Sol) usa máximo contraste bajo luz directa. Oscuro reduce reflejos con poca luz.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
 
@@ -133,6 +135,23 @@ fun SettingsScreen(
             }
         }
 
+        item {
+            SettingsCard(title = "Datos") {
+                OutlinedButton(
+                    onClick = onExportCsv,
+                    modifier = Modifier.fillMaxWidth().testTag("export_csv_button")
+                ) { Text("Exportar capturas (CSV)") }
+            }
+        }
+
+        item {
+            TextButton(
+                onClick = { advanced = !advanced },
+                modifier = Modifier.fillMaxWidth().testTag("advanced_toggle")
+            ) { Text(if (advanced) "Ocultar avanzado" else "Avanzado (coordenadas, sello, calidad)") }
+        }
+
+        if (advanced) {
         item {
             SettingsCard(title = "Coordenadas y zona UTM") {
                 Text(
@@ -251,6 +270,7 @@ fun SettingsScreen(
                 Text("Restablecer valores por defecto")
             }
             Spacer(modifier = Modifier.height(8.dp))
+        }
         }
     }
 }

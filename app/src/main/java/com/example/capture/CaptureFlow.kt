@@ -15,7 +15,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** Camera -> (processing) -> Review -> stamped save. [onExit] leaves the capture flow. */
 @Composable
-fun CaptureFlow(viewModel: CaptureViewModel, onExit: () -> Unit, modifier: Modifier = Modifier) {
+fun CaptureFlow(
+    viewModel: CaptureViewModel,
+    onExit: () -> Unit,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier) {
     val phase by viewModel.phase.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -33,7 +37,7 @@ fun CaptureFlow(viewModel: CaptureViewModel, onExit: () -> Unit, modifier: Modif
 
     Box(modifier.fillMaxSize()) {
         when (val p = phase) {
-            is CapturePhase.Camera -> CameraScreen(viewModel)
+            is CapturePhase.Camera -> CameraScreen(viewModel, onOpenSettings)
             is CapturePhase.Review -> ReviewScreen(viewModel)
             is CapturePhase.Processing -> ProcessingOverlay(p.message)
         }

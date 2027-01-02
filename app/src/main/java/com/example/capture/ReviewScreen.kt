@@ -14,8 +14,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -70,9 +76,6 @@ fun ReviewScreen(viewModel: CaptureViewModel, modifier: Modifier = Modifier) {
     val boxes = remember(d) { d.activeBoxes.sortedBy { it.id }.map { NormBox(it.id, it.leftNorm, it.topNorm, it.rightNorm, it.bottomNorm) } }
     val imageBitmap = remember(bmp) { bmp.asImageBitmap() }
 
-    var totalText by remember { mutableStateOf("") }
-    LaunchedEffect(d.capture.id) { totalText = d.capture.countManual?.toString().orEmpty() }
-
     Column(modifier.fillMaxSize().background(Color.Black)) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val density = LocalDensity.current
@@ -119,25 +122,32 @@ fun ReviewScreen(viewModel: CaptureViewModel, modifier: Modifier = Modifier) {
             }
         }
 
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                "Detectadas: ${boxes.size} · Toque un cuadro para borrarlo · Mantenga presionado para agregar",
-                style = MaterialTheme.typography.bodySmall
-            )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = totalText,
-                    onValueChange = {
-                        totalText = it.filter(Char::isDigit).take(6)
-                        viewModel.setManualTotal(totalText)
-                    },
-                    label = { Text("Total manual (vacío = ${boxes.size})") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1f).testTag("manual_total_field")
+        Column(
+            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                FilledTonalIconButton(
+                    onClick = { viewModel.adjustTotal(-1) },
+                    enabled = d.effectiveTotal > 0,
+                    modifier = Modifier.size(56.dp).testTag("count_minus")
+                ) { Icon(Icons.Default.Remove, contentDescription = "Restar") }
+                Text(
+                    "${d.effectiveTotal}",
+                    style = MaterialTheme.typography.displayMedium,
+                    modifier = Modifier.testTag("count_value")
                 )
-                Text("Aves: ${d.effectiveTotal}", style = MaterialTheme.typography.titleMedium)
+                FilledTonalIconButton(
+                    onClick = { viewModel.adjustTotal(1) },
+                    modifier = Modifier.size(56.dp).testTag("count_plus")
+                ) { Icon(Icons.Default.Add, contentDescription = "Sumar") }
             }
+            Text(
+                "Aves · toque un cuadro para borrarlo, mantenga para agregar",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = viewModel::discardReview, modifier = Modifier.weight(1f)) { Text("Volver") }
                 Button(onClick = viewModel::saveStamped, modifier = Modifier.weight(1f).testTag("save_button")) { Text("Guardar") }

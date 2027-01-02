@@ -49,6 +49,37 @@ class Step2CaptureTest {
     }
 
     @Test
+    fun nestedPartialBoxIsNotCountedAsSecondBird() {
+        val whole = PxBox(100f, 100f, 400f, 400f, 0.8f)
+        val head = PxBox(150f, 110f, 260f, 200f, 0.6f) // IoU with whole ~0.11, so NMS keeps it
+        val merged = DetectionGeometry.suppressContained(DetectionGeometry.nms(listOf(whole, head)))
+        assertEquals(1, merged.size)
+        assertEquals(whole, merged.single())
+    }
+
+    @Test
+    fun largerNestedBoxWinsEvenWithLowerScore() {
+        val part = PxBox(150f, 110f, 260f, 200f, 0.9f)
+        val whole = PxBox(100f, 100f, 400f, 400f, 0.5f)
+        assertEquals(listOf(whole), DetectionGeometry.suppressContained(listOf(part, whole)))
+    }
+
+    @Test
+    fun separateBirdsAreBothKept() {
+        val a = PxBox(0f, 0f, 100f, 100f, 0.9f)
+        val b = PxBox(500f, 500f, 600f, 600f, 0.8f)
+        val touching = PxBox(90f, 0f, 190f, 100f, 0.7f) // overlaps a by 10% of its width
+        assertEquals(3, DetectionGeometry.suppressContained(listOf(a, b, touching)).size)
+    }
+
+    @Test
+    fun tilesOnlyWhenFullFrameEmptyOrHuge() {
+        assertEquals(false, DetectionGeometry.shouldTile(1, 4000, 3000))
+        assertEquals(true, DetectionGeometry.shouldTile(0, 4000, 3000))
+        assertEquals(true, DetectionGeometry.shouldTile(2, 8000, 6000))
+    }
+
+    @Test
     fun nmsKeepsBoxesBelowThreshold() {
         val a = PxBox(0f, 0f, 100f, 100f, 0.9f)
         val b = PxBox(60f, 0f, 160f, 100f, 0.8f) // IoU = 40/160 = 0.25
